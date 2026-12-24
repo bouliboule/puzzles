@@ -9,7 +9,7 @@ Simon Tatham's puzzles as a PWA (`web/`), an Android app (`android/`) and an iPh
 ## Checks
 
 ```bash
-./build.sh &
+./build.sh && node --test test/*.test.mjs &
 for f in web/js/*.js web/sw.js; do node --check "$f" || exit 1; done
 xcodegen generate --spec apple/project.yml --project apple
 xcodebuild -project apple/Puzzles.xcodeproj -scheme Puzzles -destination 'generic/platform=iOS Simulator' -derivedDataPath apple/build/dd CODE_SIGNING_ALLOWED=NO build
@@ -18,4 +18,5 @@ xcodebuild -project apple/Puzzles.xcodeproj -scheme Puzzles -destination 'generi
 - **Kind:** web and iphone
 - **Look:** web: `python3 dev-server.py`, port 8642. iPhone: the simulator. Start a game of each puzzle, tap, drag, undo, in the light, dark and e-ink themes.
 - **Setup:** Emscripten and XcodeGen
-- **Not covered:** there are no tests yet, only builds; Android (`cd android && ./gradlew assembleDebug`, when it changes); e-ink screens; Apple Pencil
+- **Deploy:** merging to `main` on GitHub builds, tests and publishes https://bouliboule.github.io/puzzles/. The iPhone, Mac and Android apps are installed by hand.
+- **Not covered:** the pages and the native apps beyond building (tests cover the compiled puzzles and the offline file list); Android (`cd android && ./gradlew assembleDebug`, when it changes); e-ink screens; Apple Pencil
