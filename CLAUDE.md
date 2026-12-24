@@ -19,4 +19,4 @@ xcodebuild -project apple/Puzzles.xcodeproj -scheme Puzzles -destination 'generi
 - **Look:** web: `python3 dev-server.py`, port 8642. iPhone: the simulator. Start a game of each puzzle, tap, drag, undo, in the light, dark and e-ink themes.
 - **Setup:** Emscripten and XcodeGen
 - **Deploy:** merging to `main` on GitHub builds, tests and publishes https://bouliboule.github.io/puzzles/. The iPhone, Mac and Android apps are installed by hand.
-- **Not covered:** the pages and the native apps beyond building (tests cover the compiled puzzles and the offline file list); Android (`cd android && ./gradlew assembleDebug`, when it changes); e-ink screens; Apple Pencil
+- **Not covered:** the native apps beyond building; pinch, long press and how the boards look (the page tests open, play and solve each puzzle once); Android (`cd android && ./gradlew assembleDebug`, when it changes); e-ink screens; Apple Pencil
