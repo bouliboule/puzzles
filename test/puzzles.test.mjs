@@ -68,4 +68,7 @@ test('every file kept for offline use exists', () => {
   assert.ok(files.length > 15);
   for (const f of files) assert.ok(existsSync(new URL(f, web)), f);
   for (const name of ORDER) assert.ok(files.includes(`wasm/${name}.wasm`), name);
+  for (const f of files.filter((f) => f.startsWith('js/'))) {
+    for (const [, dep] of readFileSync(new URL(f, web), 'utf8').matchAll(/(?:from |new URL\(|new Worker\()'\.\/([\w-]+\.js)'/g)) assert.ok(files.includes(`js/${dep}`), `${dep}, needed by ${f}, is not kept`);
+  }
 });

@@ -28,7 +28,9 @@ jobs:
         with:
           node-version: 24
       - name: Test
-        run: node --test test/
+        run: |
+          node --test test/*.test.mjs
+          for f in web/js/*.js web/sw.js; do node --check "$f" || exit 1; done
       - name: Stamp service worker version
         run: sed -i "s/const VERSION = 'dev'/const VERSION = '${GITHUB_SHA::8}'/" web/sw.js
       - uses: actions/configure-pages@v5

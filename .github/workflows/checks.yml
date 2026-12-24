@@ -19,4 +19,6 @@ jobs:
         with:
           node-version: 24
       - name: Test
-        run: node --test test/
+        run: |
+          node --test test/*.test.mjs
+          for f in web/js/*.js web/sw.js; do node --check "$f" || exit 1; done

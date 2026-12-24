@@ -9,7 +9,7 @@ Simon Tatham's puzzles as a PWA (`web/`), an Android app (`android/`) and an iPh
 ## Checks
 
 ```bash
-./build.sh && node --test test/ &
+./build.sh && node --test test/*.test.mjs &
 for f in web/js/*.js web/sw.js; do node --check "$f" || exit 1; done
 xcodegen generate --spec apple/project.yml --project apple
 xcodebuild -project apple/Puzzles.xcodeproj -scheme Puzzles -destination 'generic/platform=iOS Simulator' -derivedDataPath apple/build/dd CODE_SIGNING_ALLOWED=NO build
