@@ -24,6 +24,11 @@ jobs:
           version: 6.0.13
       - name: Build WebAssembly
         run: ./build.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test
+        run: node --test test/
       - name: Stamp service worker version
         run: sed -i "s/const VERSION = 'dev'/const VERSION = '${GITHUB_SHA::8}'/" web/sw.js
       - uses: actions/configure-pages@v5
