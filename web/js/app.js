@@ -679,8 +679,10 @@ async function registerSW() {
         if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w);
       });
     });
-    let reloading = false;
+    // On a first visit the worker takes over a page that is already up to date.
+    let first = !navigator.serviceWorker.controller, reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (first) { first = false; return; }
       if (reloading) return;
       reloading = true;
       location.reload();
