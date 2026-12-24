@@ -680,8 +680,9 @@ async function registerSW() {
       });
     });
     // On a first visit the worker takes over a page that is already up to date.
-    let reloading = !navigator.serviceWorker.controller;
+    let first = !navigator.serviceWorker.controller, reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (first) { first = false; return; }
       if (reloading) return;
       reloading = true;
       location.reload();

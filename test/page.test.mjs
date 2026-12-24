@@ -1,6 +1,7 @@
 // Every puzzle in a real browser: it opens, draws, takes a move, undoes it and is solved by the menu. Needs ./build.sh first.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { open } from './browser.mjs';
 import { ORDER, PUZZLES } from '../web/js/puzzles.js';
 
@@ -21,6 +22,8 @@ const colours = (page) => page.run(() => {
   for (let i = 0; i < d.length; i += 4) seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]);
   return seen.size;
 });
+// The app doesn't scroll sideways, it cuts off: so look at the elements themselves.
+const cutOff = (page) => page.run(() => [...document.querySelectorAll('#board, .bar *, .card, .statusline')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.id || e.className));
 const canUndo = (page) => page.run(() => !document.getElementById('undo').disabled);
 // Taps, then drags, from points all over the board until one of them is a move.
 const move = async (page) => {
@@ -42,7 +45,7 @@ for (const name of ORDER) {
     await ready(page);
     assert.equal(await page.text('#game-title'), PUZZLES[name].title);
     assert.ok(await colours(page) > 2, 'the board is drawn');
-    assert.deepEqual(await page.tooWide(), []);
+    assert.deepEqual(await cutOff(page), []);
     await move(page);
     await page.click('#undo');
     assert.equal(await page.run(() => document.getElementById('redo').disabled), false);
@@ -59,7 +62,7 @@ for (const name of ORDER) {
 test('a game is kept, and the list offers to continue it', async () => {
   const name = ORDER[0], page = await phone(), id = () => page.run(() => window.pzDebug.cur.engine.api.getId());
   assert.equal(await page.run(() => document.querySelectorAll('.card').length), ORDER.length);
-  assert.deepEqual(await page.tooWide(), []);
+  assert.deepEqual(await cutOff(page), []);
   await page.click(`[data-name=${name}]`);
   await ready(page);
   const game = await id();
@@ -108,6 +111,22 @@ test('another size, and a game shared by its ID', async () => {
   await friend.until((id) => window.pzDebug.cur.engine.api.getId() == id, 'the same game', id);
   assert.deepEqual([...page.errors, ...friend.errors], []);
   await Promise.all([page.close(), friend.close()]);
+});
+
+test('an update waits for a tap, also on the page of a first visit', async () => {
+  const page = await phone();
+  await page.run(() => { window.sameVisit = true; });
+  await page.until(() => navigator.serviceWorker.controller, 'the service worker');
+  site.changed['/sw.js'] = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8').replace("'dev'", "'next'");
+  try {
+    await page.run(() => navigator.serviceWorker.ready.then((r) => r.update()).then(() => true));
+    await page.until(() => /tap to reload/.test(document.getElementById('toast').textContent), 'the offer');
+    assert.equal(await page.run(() => window.sameVisit), true, 'nothing reloads before the tap');
+    await page.click('#toast');
+    await page.until(() => !window.sameVisit && document.readyState == 'complete', 'the reload');
+    assert.deepEqual(await page.run(() => caches.keys()), ['puzzles-next']);
+  } finally { site.changed = {}; }
+  await page.close();
 });
 
 test('without a network, the app opens and makes a new game', async () => {
